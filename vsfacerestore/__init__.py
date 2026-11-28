@@ -33,6 +33,7 @@ def restore(
     min_eye_dist: float | None = None,
     min_visibility: float | None = None,
     fade: int | None = None,
+    min_length: int | None = None,
     detect: DetectParams | None = None,
     track: TrackParams | None = None,
     model_dir: str | None = None,
@@ -64,8 +65,10 @@ def restore(
                             the blend weight ramps up between 6 and 14 px.
     :param min_visibility:  share of the face oval the parser must see as face (default 0.45).
     :param fade:            frames over which a face fades in and out at the ends of its track (default 8).
+    :param min_length:      shorter tracks (frames inside the window) are left untouched (default 15); lower it
+                            for short shots, at the risk of more flicker.
     :param detect:          detection parameters (DetectParams).
-    :param track:           tracking, filter and alpha parameters (TrackParams); the four keywords above
+    :param track:           tracking, filter and alpha parameters (TrackParams); the five keywords above
                             override its fields.
     :param model_dir:       folder with the weights (`detection_Resnet50_Final.pth`, `parsing_parsenet.pth`,
                             `dicface/bfr_100k.pth`, `keep/KEEP-b76feb75.pth`, `pgtformer/model.safetensors`);
@@ -113,6 +116,10 @@ def restore(
         if not 0 <= fade <= radius - 7:
             raise vs.Error(f"restore: fade must be between 0 and radius - 7 ({radius - 7})")
         overrides.update(fade=fade)
+    if min_length is not None:
+        if not 1 <= min_length <= 2 * radius + 1:
+            raise vs.Error(f"restore: min_length must be between 1 and 2 * radius + 1 ({2 * radius + 1})")
+        overrides.update(min_length=min_length)
     if overrides:
         track = dataclasses.replace(track or TrackParams(), **overrides)
     if not torch.cuda.is_available():

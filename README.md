@@ -130,7 +130,7 @@ vsfacerestore.restore(clip clip[, str model = 'dicface', clip bg_clip = None, in
                       float tone = 0.5, float weight = 1.0, int device_index = 0, bool half = True,
                       str window = 'centre', str sample = 'mean', int batch = 1, str crop = 'vfhq',
                       float sharpness = 0.04, float min_eye_dist = 5, float min_visibility = 0.45, int fade = 8,
-                      DetectParams detect = None, TrackParams track = None, str model_dir = None])
+                      int min_length = 15, DetectParams detect = None, TrackParams track = None, str model_dir = None])
 ```
 
 | Parameter | Type | Options (Default) | Description |
@@ -152,8 +152,9 @@ vsfacerestore.restore(clip clip[, str model = 'dicface', clip bg_clip = None, in
 | `min_eye_dist` | float | 0.0 - … (5) | Faces whose eyes are closer than this many source pixels stay untouched; the blend weight ramps up between 6 and 14 px. |
 | `min_visibility` | float | 0.0 - 1.0 (0.45) | Share of the face oval the parser must see as face; hidden or turned-away faces stay untouched. |
 | `fade` | int | 0 - `radius` - 7 (8) | Frames over which a face fades in and out at the ends of its track. |
+| `min_length` | int | 1 - 2 * `radius` + 1 (15) | Shorter tracks stay untouched. Lower it for shots shorter than 15 frames, at the risk of more flicker. |
 | `detect` | DetectParams | (None) | Detection settings, see [DetectParams](#detectparams). |
-| `track` | TrackParams | (None) | Tracking, filter and blend settings, see [TrackParams](#trackparams). `sharpness`, `min_eye_dist`, `min_visibility` and `fade` override its fields. |
+| `track` | TrackParams | (None) | Tracking, filter and blend settings, see [TrackParams](#trackparams). `sharpness`, `min_eye_dist`, `min_visibility`, `fade` and `min_length` override its fields. |
 | `model_dir` | str | path (None) | Folder with the weights, see [Model files](#model-files). Default: `vsfacerestore/models` in the package. |
 
 #### Examples
@@ -195,7 +196,7 @@ vsfacerestore.restore(clip, track=TrackParams(max_gap=4, yaw_hi=0.6))
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `max_gap` | int | 8 | Frames a face may go undetected inside a track. |
-| `min_length` | int | 15 | Frames a track must span inside the window. |
+| `min_length` | int | 15 | Frames a track must span inside the window. Same as `restore(min_length=)`. |
 | `smooth` | int | 11 | Savitzky-Golay window for the landmarks. |
 | `min_score` | float | 0.85 | Hard filter: median detector score below this leaves the track untouched. |
 | `min_eye_dist` | float | 5.0 | Hard filter: median eye distance (source px). Same as `restore(min_eye_dist=)`. |
