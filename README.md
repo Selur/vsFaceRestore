@@ -163,25 +163,27 @@ Dotted lines show which parameter controls which step; `detect.` and `track.` st
 fields of [DetectParams](#detectparams) and [TrackParams](#trackparams).
 
 ```mermaid
+---
+config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: BRANDES_KOEPF
+---
 flowchart TD
-    IN["Frames of the window"] --> DET["Find and measure the faces"]
-    DET --> LINK["Link them into tracks,<br/>smooth the landmarks"]
+    DET["Find the faces in<br/>the window"] --> LINK["Link them into tracks"]
     LINK --> JUDGE["Leave unsuitable<br/>tracks untouched"]
     JUDGE --> ALPHA["Blend weight per frame"]
     ALPHA --> MODEL["Restore the face crops"]
-    MODEL --> TONE["Take colour and lighting<br/>from the source face"]
-    TONE --> PASTE["Paste onto the background<br/>with mask and blend weight"]
+    MODEL --> PASTE["Match the tone,<br/>paste onto the<br/>background"]
 
-    P1(["radius"]) -.-> IN
-    P2(["detect.*"]) -.-> DET
+    P1(["radius, detect.*"]) -.-> DET
     P3(["track.max_gap,<br/>track.smooth"]) -.-> LINK
     P4(["min_length, min_eye_dist,<br/>min_visibility, track.min_score"]) -.-> JUDGE
     P5(["sharpness"]) -.-> JUDGE
     P5 -.-> ALPHA
     P6(["fade, other track.* fields"]) -.-> ALPHA
     P7(["model, weight, crop,<br/>window, sample"]) -.-> MODEL
-    P8(["tone"]) -.-> TONE
-    P9(["bg_clip, upscale"]) -.-> PASTE
+    P8(["tone, bg_clip, upscale"]) -.-> PASTE
 ```
 
 #### Examples
