@@ -159,31 +159,18 @@ vsfacerestore.restore(clip clip[, str model = 'dicface', clip bg_clip = None, in
 
 #### How it works
 
-Dotted lines show which parameter controls which step; `detect.` and `track.` stand for the
+Each step lists the parameters that control it; `detect.` and `track.` stand for the
 fields of [DetectParams](#detectparams) and [TrackParams](#trackparams).
 
 ```mermaid
----
-config:
-  layout: elk
-  elk:
-    nodePlacementStrategy: BRANDES_KOEPF
----
 flowchart TD
-    DET["Find the faces in<br/>the window"] --> LINK["Link them into tracks"]
-    LINK --> JUDGE["Leave unsuitable<br/>tracks untouched"]
-    JUDGE --> ALPHA["Blend weight per frame"]
-    ALPHA --> MODEL["Restore the face crops"]
-    MODEL --> PASTE["Match the tone,<br/>paste onto the<br/>background"]
-
-    P1(["radius, detect.*"]) -.-> DET
-    P3(["track.max_gap,<br/>track.smooth"]) -.-> LINK
-    P4(["min_length, min_eye_dist,<br/>min_visibility, track.min_score"]) -.-> JUDGE
-    P5(["sharpness"]) -.-> JUDGE
-    P5 -.-> ALPHA
-    P6(["fade, other track.* fields"]) -.-> ALPHA
-    P7(["model, weight, crop,<br/>window, sample"]) -.-> MODEL
-    P8(["tone, bg_clip, upscale"]) -.-> PASTE
+    DET["Find the faces in<br/>the window<br/><i>radius, detect.*</i>"]
+    LINK["Link them into tracks<br/><i>track.max_gap,<br/>track.smooth</i>"]
+    JUDGE["Leave unsuitable<br/>tracks untouched<br/><i>min_length,<br/>min_eye_dist,<br/>min_visibility,<br/>sharpness,<br/>track.min_score</i>"]
+    ALPHA["Blend weight per frame<br/><i>sharpness, fade,<br/>other track.* fields</i>"]
+    MODEL["Restore the face crops<br/><i>model, weight, crop,<br/>window, sample</i>"]
+    PASTE["Match the tone,<br/>paste onto the<br/>background<br/><i>tone, bg_clip,<br/>upscale</i>"]
+    DET --> LINK --> JUDGE --> ALPHA --> MODEL --> PASTE
 ```
 
 #### Examples
