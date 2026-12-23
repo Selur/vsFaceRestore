@@ -157,6 +157,33 @@ vsfacerestore.restore(clip clip[, str model = 'dicface', clip bg_clip = None, in
 | `track` | TrackParams | (None) | Tracking, filter and blend settings, see [TrackParams](#trackparams). `sharpness`, `min_eye_dist`, `min_visibility`, `fade` and `min_length` override its fields. |
 | `model_dir` | str | path (None) | Folder with the weights, see [Model files](#model-files). Default: `vsfacerestore/models` in the package. |
 
+#### How it works
+
+Dotted lines show which parameter controls which step; `detect.` and `track.` stand for the
+fields of [DetectParams](#detectparams) and [TrackParams](#trackparams).
+
+```mermaid
+flowchart TD
+    IN["Frames of the window"] --> DET["Find and measure the faces"]
+    DET --> LINK["Link them into tracks,<br/>smooth the landmarks"]
+    LINK --> JUDGE["Leave unsuitable<br/>tracks untouched"]
+    JUDGE --> ALPHA["Blend weight per frame"]
+    ALPHA --> MODEL["Restore the face crops"]
+    MODEL --> TONE["Take colour and lighting<br/>from the source face"]
+    TONE --> PASTE["Paste onto the background<br/>with mask and blend weight"]
+
+    P1(["radius"]) -.-> IN
+    P2(["detect.*"]) -.-> DET
+    P3(["track.max_gap,<br/>track.smooth"]) -.-> LINK
+    P4(["min_length, min_eye_dist,<br/>min_visibility, track.min_score"]) -.-> JUDGE
+    P5(["sharpness"]) -.-> JUDGE
+    P5 -.-> ALPHA
+    P6(["fade, other track.* fields"]) -.-> ALPHA
+    P7(["model, weight, crop,<br/>window, sample"]) -.-> MODEL
+    P8(["tone"]) -.-> TONE
+    P9(["bg_clip, upscale"]) -.-> PASTE
+```
+
 #### Examples
 
 ```python
